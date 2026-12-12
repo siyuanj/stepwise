@@ -11,6 +11,7 @@ const state = {
   aiOnline: null,
   busy: false,
   quiz: null,
+  quizzes: {}, // pathwayId -> quiz in progress, so switching pathways never loses a score
 };
 
 // ---------- helpers ----------
@@ -337,10 +338,13 @@ function renderChat() {
   const host = $("#chat");
   host.innerHTML = "";
   const turns = state.chats[chatKey()] || [];
-  if (!turns.length) {
-    host.append(el("p", { class: "muted small", text: state.aiOnline === false
-      ? "The AI tutor is offline right now. Everything on this page still works, including the quiz."
-      : "Pick a question above or type your own. The tutor knows exactly which step you're on." }));
+  if (state.aiOnline === false) {
+    host.append(el("div", { class: "offline-note" }, [
+      el("p", { text: "The AI tutor is offline for now. The quick questions above still work: they answer from this step's checked notes. Typed questions come back once the tutor is connected." }),
+      el("button", { class: "ghost small-btn", type: "button", onclick: checkAi, text: state.checking ? "Checking…" : "Check again" }),
+    ]));
+  } else if (!turns.length) {
+    host.append(el("p", { class: "muted small", text: "Pick a question above or type your own. The tutor knows exactly which step you're on." }));
   }
   for (const t of turns) {
     const bubble = el("div", { class: `bubble ${t.role}` });
@@ -353,6 +357,10 @@ function renderChat() {
           `${tm.model} · ${tm.latency_ms} ms${tm.tokens_per_sec ? ` · ${tm.tokens_per_sec} tok/s` : ""} · Nebius`,
         ]));
       }
+    } else if (t.role === "local") {
+      bubble.className = "bubble assistant local";
+      bubble.innerHTML = formatAnswer(t.content);
+      bubble.append(el("div", { class: "badge", text: "From the step card · AI tutor offline" }));
     } else if (t.role === "error") {
       bubble.textContent = t.content;
     } else {
@@ -362,8 +370,39 @@ function renderChat() {
   }
   if (state.busy) host.append(el("div", { class: "bubble assistant thinking", text: "Thinking…" }));
   host.scrollTop = host.scrollHeight;
-  document.querySelectorAll("#quick-asks button, #ask-form button").forEach((b) => (b.disabled = state.busy || state.aiOnline === false));
-  $("#ask-input").disabled = state.aiOnline === false;
+  document.querySelectorAll("#quick-asks button").forEach((b) => (b.disabled = state.busy));
+  $("#ask-form button").disabled = state.busy || state.aiOnline === false;
+  const input = $("#ask-input");
+  input.disabled = state.aiOnline === false;
+  input.placeholder = state.aiOnline === false ? "Typed questions return when the AI tutor is connected" : "Ask anything about this step…";
+}
+
+// Answer a quick question from the step's checked notes when the AI tutor is offline.
+function localAnswer(mode) {
+  const p = state.pathway;
+  const s = p.steps[state.step];
+  const from = p.nodes[s.from];
+  const to = p.nodes[s.to];
+  switch (mode) {
+    case "explain": return `${s.enzyme} turns ${from} into ${to}.\n\n${s.plain}`;
+    case "why": return s.why;
+    case "regulation": return s.regulation;
+    case "clinical": return s.clinical || "There's no major clinical link noted for this step.";
+    case "quiz": return `Which enzyme turns ${from} into ${to}?\n\nAnswer: ${s.enzyme}. For a full round, open Quiz me at the top of the map.`;
+    default: return s.plain;
+  }
+}
+
+async function checkAi() {
+  state.checking = true;
+  renderChat();
+  try {
+    const h = await fetch("/api/health", { cache: "no-store" }).then((r) => r.json());
+    state.aiOnline = !!h.ai;
+  } catch {}
+  state.checking = false;
+  updateAiStatus();
+  renderChat();
 }
 
 const MODE_TEXT = {
@@ -379,6 +418,12 @@ async function askTutor(mode, question = "", context = null) {
   const key = chatKey();
   const turns = (state.chats[key] = state.chats[key] || []);
   const shown = question || MODE_TEXT[mode];
+  if (state.aiOnline === false && !question && MODE_TEXT[mode]) {
+    turns.push({ role: "user", content: shown, display: shown });
+    turns.push({ role: "local", content: localAnswer(mode) });
+    renderChat();
+    return;
+  }
   const history = turns.filter((t) => t.role === "user" || t.role === "assistant").map((t) => ({ role: t.role, content: t.content }));
   turns.push({ role: "user", content: shown, display: shown });
   state.busy = true;
@@ -493,7 +538,28 @@ function buildQuestions(p) {
 
 function startQuiz() {
   state.quiz = { questions: buildQuestions(state.pathway), index: 0, score: 0, answered: null, misses: [] };
+  state.quizzes[state.pathway.id] = state.quiz;
   renderQuiz();
+}
+
+// Pick up this pathway's quiz where it was left, or start a new one.
+function resumeOrStartQuiz() {
+  const saved = state.quizzes[state.pathway.id];
+  if (saved && saved.index < saved.questions.length) {
+    state.quiz = saved;
+    renderQuiz();
+  } else {
+    startQuiz();
+  }
+}
+
+function notify(text) {
+  const t = $("#toast");
+  if (!t) return;
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => { t.hidden = true; }, 4200);
 }
 
 function renderQuiz() {
@@ -588,10 +654,20 @@ function goTo(i) {
 function selectPathway(id) {
   const p = getPathway(id);
   if (!p) return;
+  const from = state.pathway;
+  const leftQuiz = state.mode === "quiz";
   state.pathway = p;
   state.step = 0;
-  if (state.mode === "quiz") startQuiz();
   renderAll();
+  if (leftQuiz) {
+    setMode("learn");
+    const q = state.quizzes[from.id];
+    if (q && q.index > 0 && q.index < q.questions.length) {
+      notify(`Back to Learn for ${p.name}. Your ${from.name} quiz is saved at question ${q.index + 1} (score ${q.score}).`);
+    } else {
+      notify(`Back to Learn for ${p.name}.`);
+    }
+  }
 }
 
 function setMode(mode) {
@@ -600,7 +676,7 @@ function setMode(mode) {
   $("#mode-quiz").setAttribute("aria-selected", String(mode === "quiz"));
   $("#learn-view").hidden = mode !== "learn";
   $("#quiz-view").hidden = mode !== "quiz";
-  if (mode === "quiz") startQuiz();
+  if (mode === "quiz") resumeOrStartQuiz();
 }
 
 function init() {

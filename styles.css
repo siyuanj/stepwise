@@ -193,3 +193,9 @@ button.ghost:hover:not(:disabled), .chips button:hover:not(:disabled) { border-c
 .review { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 8px 0; }
 
 .foot { padding: 8px clamp(16px, 4vw, 40px) 30px; color: var(--muted); font-size: 13px; }
+
+.offline-note { background: var(--bg); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.offline-note p { margin: 0; }
+.small-btn { font-size: 13px; padding: 5px 11px; }
+.bubble.local .badge { margin-top: 6px; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: min(92vw, 520px); background: var(--ink); color: var(--panel); padding: 10px 14px; border-radius: 12px; font-size: 14px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); z-index: 50; }
