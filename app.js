@@ -285,7 +285,7 @@ function renderTally() {
   });
   const host = $("#tally");
   host.innerHTML = "";
-  host.append(el("span", { class: "tally-title", text: `Running total (${p.perUnit}), through step ${state.step + 1}:` }));
+  host.append(el("span", { class: "tally-title", text: `Running total ${p.perUnit}, through step ${state.step + 1}:` }));
   const keys = ENERGY_KEYS.filter((k) => p.steps.some((s) => s.energy && s.energy[k] !== undefined));
   if (!keys.length) {
     host.append(el("span", { class: "muted", text: "no energy change in this pathway yet" }));
