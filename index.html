@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stepwise · metabolic pathways, one step at a time</title>
+  <meta name="description" content="An AI tutor that walks biochemistry students through glycolysis, the Krebs cycle, β-oxidation and the urea cycle, one step at a time." />
+  <meta property="og:title" content="Stepwise · metabolic pathways, one step at a time" />
+  <meta property="og:description" content="Step through glycolysis, the Krebs cycle, β-oxidation and the urea cycle with an AI tutor that explains, quizzes and keeps count of every ATP." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f766e'/%3E%3Cpath d='M18 40l10-10 8 8 10-14' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- MS_TELEMETRY_TAG -->
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Stepwise</h1>
+        <p class="tag">Metabolic pathways, one step at a time</p>
+      </div>
+    </div>
+    <div class="prefs">
+      <label>Level
+        <select id="level">
+          <option value="intro">New to this</option>
+          <option value="undergrad" selected>Undergrad</option>
+          <option value="exam">Exam prep</option>
+        </select>
+      </label>
+      <label>Tutor language
+        <select id="lang">
+          <option value="en" selected>English</option>
+          <option value="zh">中文</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <nav class="pathways" id="pathway-tabs" aria-label="Pathways"></nav>
+
+  <main class="layout">
+    <section class="map-card" aria-label="Pathway map">
+      <div class="map-head">
+        <div>
+          <h2 id="pw-name"></h2>
+          <p id="pw-tagline" class="muted"></p>
+        </div>
+        <div class="mode-switch" role="tablist" aria-label="Mode">
+          <button role="tab" id="mode-learn" aria-selected="true">Learn</button>
+          <button role="tab" id="mode-quiz" aria-selected="false">Quiz me</button>
+        </div>
+      </div>
+      <div id="map" class="map"></div>
+      <div class="tally" id="tally" aria-live="polite"></div>
+      <details class="overview">
+        <summary>Pathway at a glance</summary>
+        <p id="pw-overview"></p>
+        <p><strong>Net:</strong> <span id="pw-net"></span></p>
+        <p><strong>Where:</strong> <span id="pw-location"></span></p>
+        <p><strong>Remember it:</strong> <span id="pw-mnemonic"></span></p>
+      </details>
+    </section>
+
+    <section class="side" aria-label="Step and tutor">
+      <div id="learn-view">
+        <article class="step-card" id="step-card"></article>
+        <div class="stepper">
+          <button id="prev" class="ghost">← Back</button>
+          <span id="step-count" class="muted"></span>
+          <button id="next" class="primary">Next step →</button>
+        </div>
+
+        <div class="tutor">
+          <div class="tutor-head">
+            <h3>Ask the tutor</h3>
+            <span id="ai-status" class="pill"></span>
+          </div>
+          <div class="chips" id="quick-asks">
+            <button data-mode="explain">Explain it to me</button>
+            <button data-mode="why">Why this way?</button>
+            <button data-mode="regulation">How is it regulated?</button>
+            <button data-mode="clinical">Clinical link</button>
+            <button data-mode="quiz">Quiz me on this step</button>
+          </div>
+          <div class="chat" id="chat" aria-live="polite"></div>
+          <form id="ask-form" class="ask">
+            <input id="ask-input" maxlength="600" autocomplete="off" placeholder="Ask anything about this step…" />
+            <button class="primary" type="submit">Ask</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="quiz-view" hidden>
+        <article class="quiz-card" id="quiz-card"></article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built for Merry Shipmas 2026. Facts are checked against standard biochemistry texts; the AI tutor runs on open models via Nebius Token Factory and can make mistakes, so check anything important.</p>
+  </footer>
+
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

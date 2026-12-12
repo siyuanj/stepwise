@@ -1,0 +1,13 @@
+{
+  "name": "stepwise-pathway-tutor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stepwise: an AI tutor that walks biochemistry students through metabolic pathways one step at a time.",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node test/check-data.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}
