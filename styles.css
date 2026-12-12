@@ -92,8 +92,9 @@ select, input, textarea {
 .mode-switch button { border: 0; background: transparent; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
 .mode-switch button[aria-selected="true"] { background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); font-weight: 600; }
 
-.map { margin-top: 8px; }
-.map svg { width: 100%; height: auto; max-height: 74vh; display: block; }
+.map { margin-top: 8px; max-height: 78vh; overflow: auto; overscroll-behavior: contain; border-radius: 10px; }
+/* Keep map labels readable in narrow or embedded views: never shrink the map below ~90% scale; scroll instead. */
+.map svg { width: 100%; min-width: 520px; height: auto; display: block; }
 .node rect { fill: var(--node); stroke: var(--line); stroke-width: 1.5; transition: all 0.2s; }
 .node text { font-size: 12.5px; fill: var(--ink); font-weight: 500; }
 .node.active rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }

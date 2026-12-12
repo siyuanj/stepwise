@@ -242,6 +242,17 @@ function renderMap() {
   }
 
   host.append(root);
+  keepActiveStepInView(host, root);
+}
+
+// The map scrolls inside its card when the window is small, so bring the current step into view.
+function keepActiveStepInView(host, root) {
+  const on = root.querySelector(".edge.on .step-num circle");
+  if (!on || host.scrollHeight <= host.clientHeight && host.scrollWidth <= host.clientWidth) return;
+  const box = on.getBoundingClientRect();
+  const view = host.getBoundingClientRect();
+  host.scrollTop += box.top + box.height / 2 - (view.top + view.height / 2);
+  host.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2);
 }
 
 // ---------- step card ----------
